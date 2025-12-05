@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { io } from 'socket.io-client'
+import { useLanguage } from '../context/LanguageContext'
+import { getTranslation } from '../utils/translations'
 import Header from '../components/Header'
 import Lobby from '../components/Lobby'
 import QuestionCard from '../components/QuestionCard'
@@ -20,6 +22,9 @@ export default function Room() {
   const [selectedMeme, setSelectedMeme] = useState(null)
   const [winner, setWinner] = useState(null)
   const [finalScores, setFinalScores] = useState(null)
+
+  const { language } = useLanguage()
+  const t = (key) => getTranslation(key, language)
 
   useEffect(() => {
     const playerName = localStorage.getItem('playerName')
@@ -68,7 +73,7 @@ export default function Room() {
       } else {
         // Player joining existing room
         if (!targetRoomId) {
-          alert('Room ID not found. Please join a room again.')
+          alert(t('roomIdNotFound'))
           navigate('/')
           return
         }
@@ -119,7 +124,24 @@ export default function Room() {
     newSocket.on('error', (error) => {
       console.error('Socket error:', error)
       if (error.message) {
-        alert(error.message)
+        // Translate common error messages
+        let errorText = error.message
+        if (error.message.includes('Room not found')) {
+          errorText = t('roomNotFound')
+        } else if (error.message.includes('Game has already started')) {
+          errorText = t('gameStarted')
+        } else if (error.message.includes('Need at least 2 players')) {
+          errorText = t('needTwoPlayers')
+        } else if (error.message.includes('Only admin can')) {
+          if (error.message.includes('start the game')) {
+            errorText = t('onlyAdmin')
+          } else if (error.message.includes('start next round')) {
+            errorText = t('onlyAdminNextRound')
+          } else if (error.message.includes('select winner')) {
+            errorText = t('onlyAdminSelectWinner')
+          }
+        }
+        alert(errorText)
         // If room not found and we're admin, try creating new room
         if (error.message.includes('Room not found') && isAdmin) {
           newSocket.emit('create_room', { playerName })

@@ -1,9 +1,13 @@
 import { useState, useEffect } from 'react'
 import { loadMemes } from '../utils/loadMemes'
+import { useLanguage } from '../context/LanguageContext'
+import { getTranslation } from '../utils/translations'
 
 export default function MemeGrid({ onSelectMeme, selectedMeme }) {
   const [memes, setMemes] = useState([])
   const [displayedMemes, setDisplayedMemes] = useState([])
+  const { language } = useLanguage()
+  const t = (key) => getTranslation(key, language)
 
   useEffect(() => {
     const allMemes = loadMemes()
@@ -16,7 +20,7 @@ export default function MemeGrid({ onSelectMeme, selectedMeme }) {
   return (
     <div className="bg-white rounded-3xl shadow-xl p-8 max-w-4xl mx-auto border-2 border-gray-200">
       <h2 className="text-3xl font-bungee text-black mb-8 text-center">
-        {selectedMeme ? 'Meme Selected! ✓' : 'Pick your meme'}
+        {selectedMeme ? t('memeSelected') + ' ✓' : t('pickYourMeme')}
       </h2>
       
       <div className="grid grid-cols-3 gap-4">

@@ -1,7 +1,12 @@
 import { useNavigate } from 'react-router-dom'
+import { useLanguage } from '../context/LanguageContext'
+import { getTranslation } from '../utils/translations'
+import LanguageSelector from '../components/LanguageSelector'
 
 export default function Home() {
   const navigate = useNavigate()
+  const { language } = useLanguage()
+  const t = (key) => getTranslation(key, language)
 
   // Decorative SVG illustrations
   const MemeIcon = () => (
@@ -31,6 +36,11 @@ export default function Home() {
 
   return (
     <div className="min-h-screen bg-white relative overflow-hidden">
+      {/* Language Selector */}
+      <div className="absolute top-4 right-4 z-20">
+        <LanguageSelector />
+      </div>
+
       {/* Decorative background elements */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
         <div className="absolute top-0 right-0 w-96 h-96 bg-purple-100 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-pulse"></div>
@@ -48,16 +58,16 @@ export default function Home() {
           </div>
           
           <h1 className="text-5xl md:text-7xl font-black text-gray-900 mb-6 leading-tight">
-            The Meme Game That Destroys Friendships…
+            {t('heroTitle')}
             <br />
             <span className="text-gray-800">
-              In a Funny Way.
+              {t('heroSubtitle')}
             </span>
           </h1>
           
           <div className="space-y-3 mb-10 text-xl md:text-2xl text-gray-700 font-medium">
-            <p>Pick the funniest meme. Roast your friends. Win the round.</p>
-            <p className="text-lg md:text-xl text-gray-600">No login. No stress. Just pure chaos.</p>
+            <p>{t('heroText1')}</p>
+            <p className="text-lg md:text-xl text-gray-600">{t('heroText2')}</p>
           </div>
 
           <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
@@ -65,14 +75,14 @@ export default function Home() {
               onClick={() => navigate('/create')}
               className="group px-8 py-4 bg-gray-900 text-white font-bold text-lg rounded-full shadow-xl transform hover:scale-105 transition-all duration-200 hover:shadow-2xl flex items-center gap-2"
             >
-              <span>Start Chaos</span>
-              <span className="group-hover:translate-x-1 transition-transform">→</span>
+              <span>{t('startChaos')}</span>
+              <span className="group-hover:translate-x-1 transition-transform">{language === 'ar' ? '←' : '→'}</span>
             </button>
             <button
               onClick={() => navigate('/join')}
               className="px-8 py-4 bg-gray-100 text-gray-900 font-bold text-lg rounded-full border-2 border-gray-300 shadow-lg transform hover:scale-105 transition-all duration-200 hover:bg-gray-200"
             >
-              Join Room
+              {t('joinRoom')}
             </button>
           </div>
         </div>
@@ -102,21 +112,25 @@ export default function Home() {
             {/* First Point */}
             <div className="mb-6">
               <p className="text-xl md:text-2xl font-fun text-black leading-relaxed">
-                A <span className="font-bungee text-purple-600">WEB-BASED MEME BATTLE ARENA</span> for groups of friends.
+                {language === 'en' ? (
+                  <>A <span className="font-bungee text-purple-600">WEB-BASED MEME BATTLE ARENA</span> for groups of friends.</>
+                ) : (
+                  <><span className="font-bungee text-purple-600">ساحة معركة ميمات على الويب</span> لمجموعات الأصدقاء.</>
+                )}
               </p>
             </div>
 
             {/* Second Point */}
             <div className="mb-6">
               <p className="text-lg md:text-xl font-comic text-black leading-relaxed">
-                Someone becomes the <span className="font-bold text-red-600">admin</span>, asks the question, and everyone picks the <span className="font-bold text-orange-600">funniest meme</span> from their grid.
+                {t('whatIsGame2')}
               </p>
             </div>
 
             {/* Third Point - Highlighted Box */}
             <div className="mt-8 p-6 bg-purple-100 rounded-xl border-2 border-purple-300">
               <p className="text-lg md:text-xl font-fun text-black leading-relaxed">
-                The admin chooses the winner <span className="text-xl">→</span> <span className="font-bold text-red-600">arguments begin</span> <span className="text-xl">→</span> <span className="font-bold text-green-600">laughter continues</span>
+                {t('whatIsGame3')}
               </p>
             </div>
           </div>
@@ -129,7 +143,7 @@ export default function Home() {
           <div className="flex items-center justify-center gap-3 mb-12">
             <TrophyIcon />
             <h2 className="text-4xl md:text-5xl font-black text-gray-900 text-center">
-              How It Works 🤣
+              {t('howItWorks')} 🤣
             </h2>
             <TrophyIcon />
           </div>
@@ -140,9 +154,9 @@ export default function Home() {
               <div className="absolute top-0 right-0 w-20 h-20 bg-purple-100 rounded-bl-full opacity-0 group-hover:opacity-100 transition-opacity"></div>
               <div className="relative z-10">
                 <div className="text-5xl mb-4 transform group-hover:rotate-12 transition-transform">1️⃣</div>
-                <h3 className="text-2xl font-black text-gray-900 mb-3">Create a Room</h3>
+                <h3 className="text-2xl font-black text-gray-900 mb-3">{t('step1Title')}</h3>
                 <p className="text-gray-700 text-lg">
-                  Invite your friends. Or enemies. Both work.
+                  {t('step1Text')}
                 </p>
               </div>
             </div>
@@ -152,9 +166,9 @@ export default function Home() {
               <div className="absolute top-0 right-0 w-20 h-20 bg-pink-100 rounded-bl-full opacity-0 group-hover:opacity-100 transition-opacity"></div>
               <div className="relative z-10">
                 <div className="text-5xl mb-4 transform group-hover:rotate-12 transition-transform">2️⃣</div>
-                <h3 className="text-2xl font-black text-gray-900 mb-3">Pick Your Meme</h3>
+                <h3 className="text-2xl font-black text-gray-900 mb-3">{t('step2Title')}</h3>
                 <p className="text-gray-700 text-lg">
-                  150+ memes ready. Only the brave survive.
+                  {t('step2Text')}
                 </p>
               </div>
             </div>
@@ -164,11 +178,9 @@ export default function Home() {
               <div className="absolute top-0 right-0 w-20 h-20 bg-yellow-100 rounded-bl-full opacity-0 group-hover:opacity-100 transition-opacity"></div>
               <div className="relative z-10">
                 <div className="text-5xl mb-4 transform group-hover:rotate-12 transition-transform">3️⃣</div>
-                <h3 className="text-2xl font-black text-gray-900 mb-3">Win the Round</h3>
+                <h3 className="text-2xl font-black text-gray-900 mb-3">{t('step3Title')}</h3>
                 <p className="text-gray-700 text-lg">
-                  If the admin likes your meme → you win.
-                  <br />
-                  If not → please don't cry.
+                  {t('step3Text')}
                 </p>
               </div>
             </div>
@@ -182,7 +194,7 @@ export default function Home() {
           <div className="flex items-center justify-center gap-3 mb-12">
             <FriendsIcon />
             <h2 className="text-4xl md:text-5xl font-black text-gray-900 text-center">
-              Why It's Fun 🔥
+              {t('whyItsFun')} 🔥
             </h2>
             <FriendsIcon />
           </div>
@@ -195,23 +207,23 @@ export default function Home() {
             <ul className="space-y-5 text-lg md:text-xl text-gray-800 relative z-10">
               <li className="flex items-start gap-4 group">
                 <span className="text-3xl transform group-hover:scale-125 transition-transform">✔</span>
-                <span className="pt-1"><strong className="text-purple-600">150+ memes</strong> ready on Day 1</span>
+                <span className="pt-1">{t('feature1')}</span>
               </li>
               <li className="flex items-start gap-4 group">
                 <span className="text-3xl transform group-hover:scale-125 transition-transform">✔</span>
-                <span className="pt-1"><strong className="text-pink-600">Real-time multiplayer</strong> - no lag, just laughs</span>
+                <span className="pt-1">{t('feature2')}</span>
               </li>
               <li className="flex items-start gap-4 group">
                 <span className="text-3xl transform group-hover:scale-125 transition-transform">✔</span>
-                <span className="pt-1"><strong className="text-yellow-600">Works on any device</strong> (even your old phone 😂)</span>
+                <span className="pt-1">{t('feature3')}</span>
               </li>
               <li className="flex items-start gap-4 group">
                 <span className="text-3xl transform group-hover:scale-125 transition-transform">✔</span>
-                <span className="pt-1"><strong className="text-blue-600">Built by Somali developers</strong> 🇸🇴</span>
+                <span className="pt-1">{t('feature4')}</span>
               </li>
               <li className="flex items-start gap-4 group">
                 <span className="text-3xl transform group-hover:scale-125 transition-transform">✔</span>
-                <span className="pt-1"><strong className="text-green-600">No email, no login, no headache</strong> - just fun</span>
+                <span className="pt-1">{t('feature5')}</span>
               </li>
             </ul>
           </div>
@@ -229,13 +241,13 @@ export default function Home() {
           </div>
           
           <h2 className="text-4xl md:text-6xl font-black text-gray-900 mb-8">
-            Ready to embarrass your friends? 😎
+            {t('readyToEmbarrass')} 😎
           </h2>
           <button
             onClick={() => navigate('/create')}
             className="group px-12 py-5 bg-gray-900 text-white font-black text-2xl rounded-full shadow-2xl transform hover:scale-110 transition-all duration-200 hover:shadow-3xl flex items-center gap-3 mx-auto"
           >
-            <span>Start a Room</span>
+            <span>{t('startARoom')}</span>
             <span className="text-3xl group-hover:rotate-12 transition-transform">🚀</span>
           </button>
         </div>
@@ -243,7 +255,7 @@ export default function Home() {
 
       {/* Footer */}
       <footer className="py-8 px-4 text-center text-gray-600 text-sm">
-        <p>Made with 💜 and chaos by Somali developers 🇸🇴</p>
+        <p>{t('madeWith')}</p>
       </footer>
     </div>
   )

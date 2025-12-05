@@ -1,12 +1,17 @@
 import { useState, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { io } from 'socket.io-client'
+import { useLanguage } from '../context/LanguageContext'
+import { getTranslation } from '../utils/translations'
+import LanguageSelector from '../components/LanguageSelector'
 
 export default function CreateRoom() {
   const [playerName, setPlayerName] = useState('')
   const [loading, setLoading] = useState(false)
   const navigate = useNavigate()
   const socketRef = useRef(null)
+  const { language } = useLanguage()
+  const t = (key) => getTranslation(key, language)
 
   useEffect(() => {
     // Cleanup socket on unmount
@@ -20,7 +25,7 @@ export default function CreateRoom() {
   const handleCreateRoom = (e) => {
     e.preventDefault()
     if (!playerName.trim()) {
-      alert('Please enter your name')
+      alert(t('enterName'))
       return
     }
 
@@ -60,27 +65,32 @@ export default function CreateRoom() {
       </div>
 
       <div className="relative z-10 flex items-center justify-center min-h-screen p-4">
+        {/* Language Selector */}
+        <div className="absolute top-4 right-4 z-20">
+          <LanguageSelector />
+        </div>
+
         <div className="bg-white rounded-3xl shadow-2xl p-8 md:p-12 max-w-md w-full border-2 border-gray-200">
           {/* Header */}
           <div className="text-center mb-8">
             <div className="flex items-center justify-center gap-3 mb-4">
               <span className="text-4xl">🎮</span>
               <h2 className="text-4xl md:text-5xl font-bungee text-black">
-                Create Room
+                {t('createRoom')}
               </h2>
               <span className="text-4xl">🚀</span>
             </div>
-            <p className="text-gray-600 text-lg">Start a new game and invite your friends!</p>
+            <p className="text-gray-600 text-lg">{t('createRoomSubtitle')}</p>
           </div>
           
           <form onSubmit={handleCreateRoom} className="space-y-6">
             <div>
-              <label className="block text-gray-800 font-bold mb-3 text-lg">Your Name</label>
+              <label className="block text-gray-800 font-bold mb-3 text-lg">{t('yourName')}</label>
               <input
                 type="text"
                 value={playerName}
                 onChange={(e) => setPlayerName(e.target.value)}
-                placeholder="Enter your name"
+                placeholder={t('enterYourName')}
                 className="w-full px-5 py-4 border-2 border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-purple-500 text-lg transition-all"
                 disabled={loading}
               />
@@ -93,14 +103,14 @@ export default function CreateRoom() {
                 className="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-800 font-bold py-4 px-6 rounded-xl transition-all duration-200 border-2 border-gray-300"
                 disabled={loading}
               >
-                Back
+                {t('back')}
               </button>
               <button
                 type="submit"
                 className="flex-1 bg-gray-900 hover:bg-gray-800 text-white font-bold py-4 px-6 rounded-xl transition-all duration-200 shadow-lg hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed"
                 disabled={loading}
               >
-                {loading ? 'Creating...' : 'Create Room'}
+                {loading ? t('creating') : t('createRoom')}
               </button>
             </div>
           </form>
