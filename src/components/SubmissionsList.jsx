@@ -23,10 +23,11 @@ export default function SubmissionsList({ submissions, onSelectWinner }) {
       <div className="grid grid-cols-3 gap-4">
         {submissions.map((submission) => (
           <div
-            key={submission.id}
+            key={`${submission.id}-${submission.memeUrl}`}
             className="relative aspect-square rounded-xl overflow-hidden border-2 border-gray-200 hover:border-gray-900 transition-all hover:shadow-xl"
           >
             <img
+              key={`img-${submission.id}-${submission.memeUrl}`}
               src={submission.memeUrl}
               alt={`Submission from ${submission.playerName}`}
               className="w-full h-full object-cover"

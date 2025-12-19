@@ -22,6 +22,7 @@ export default function Room() {
   const [selectedMeme, setSelectedMeme] = useState(null)
   const [winner, setWinner] = useState(null)
   const [finalScores, setFinalScores] = useState(null)
+  const [currentMemes, setCurrentMemes] = useState([]) // Memes for current round
 
   const { language } = useLanguage()
   const t = (key) => getTranslation(key, language)
@@ -105,9 +106,12 @@ export default function Room() {
       setSubmissions([])
       setSelectedMeme(null)
       setWinner(null)
+      // Set memes from server (tag-filtered)
+      setCurrentMemes(data.memes || [])
     })
 
     newSocket.on('submissions_update', (data) => {
+      console.log('Received submissions_update:', data.submissions)
       setSubmissions(data.submissions)
     })
 
@@ -161,7 +165,7 @@ export default function Room() {
   }
 
   const handleSelectMeme = (memeUrl) => {
-    if (socket && !selectedMeme) {
+    if (socket) {
       setSelectedMeme(memeUrl)
       socket.emit('submit_meme', { memeUrl })
     }
@@ -232,6 +236,7 @@ export default function Room() {
               <MemeGrid 
                 onSelectMeme={handleSelectMeme}
                 selectedMeme={selectedMeme}
+                memes={currentMemes}
               />
             )}
           </div>

@@ -3,19 +3,23 @@ import { loadMemes } from '../utils/loadMemes'
 import { useLanguage } from '../context/LanguageContext'
 import { getTranslation } from '../utils/translations'
 
-export default function MemeGrid({ onSelectMeme, selectedMeme }) {
-  const [memes, setMemes] = useState([])
+export default function MemeGrid({ onSelectMeme, selectedMeme, memes: serverMemes }) {
   const [displayedMemes, setDisplayedMemes] = useState([])
   const { language } = useLanguage()
   const t = (key) => getTranslation(key, language)
 
   useEffect(() => {
-    const allMemes = loadMemes()
-    setMemes(allMemes)
-    // Show 9 random memes
-    const shuffled = [...allMemes].sort(() => 0.5 - Math.random())
-    setDisplayedMemes(shuffled.slice(0, 9))
-  }, [])
+    // If server provided memes (tag-filtered), use those
+    // Otherwise, fallback to random selection (for backwards compatibility)
+    if (serverMemes && serverMemes.length > 0) {
+      setDisplayedMemes(serverMemes)
+    } else {
+      // Fallback: random selection from all memes
+      const allMemes = loadMemes()
+      const shuffled = [...allMemes].sort(() => 0.5 - Math.random())
+      setDisplayedMemes(shuffled.slice(0, 9))
+    }
+  }, [serverMemes])
 
   return (
     <div className="bg-white rounded-3xl shadow-xl p-8 max-w-4xl mx-auto border-2 border-gray-200">
@@ -29,15 +33,12 @@ export default function MemeGrid({ onSelectMeme, selectedMeme }) {
           return (
             <button
               key={index}
-              onClick={() => !selectedMeme && onSelectMeme(meme)}
-              disabled={!!selectedMeme}
-              className={`relative aspect-square rounded-xl overflow-hidden transition-all duration-200 border-2 ${
+              onClick={() => onSelectMeme(meme)}
+              className={`relative aspect-square rounded-xl overflow-hidden transition-all duration-200 border-2 cursor-pointer ${
                 isSelected
                   ? 'ring-4 ring-gray-900 border-gray-900 scale-105 shadow-xl'
-                  : selectedMeme
-                  ? 'opacity-50 cursor-not-allowed border-gray-300'
-                  : 'hover:scale-105 hover:shadow-lg cursor-pointer border-gray-200 hover:border-gray-400'
-              }`}
+                  : 'hover:scale-105 hover:shadow-lg border-gray-200 hover:border-gray-400'
+              } ${selectedMeme && !isSelected ? 'opacity-70' : ''}`}
             >
               <img
                 src={meme}
